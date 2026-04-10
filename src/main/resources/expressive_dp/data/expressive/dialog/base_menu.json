@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:multi_action",
+  "title": "Emotes",
+  "external_title": "Emotes",
+  "body": [],
+  "inputs": [],
+  "columns": 2,
+  "actions": [
+    {
+      "label": "Play",
+      "tooltip": "Start to play an emote",
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "expressive dialog play"
+      }
+    },
+    {
+      "label": "Stop",
+      "tooltip": "Stop the current emote",
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "expressive stop"
+      }
+    }
+  ]
+}
