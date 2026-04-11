@@ -5,6 +5,8 @@ import io.papermc.paper.event.player.PlayerCustomClickEvent;
 import kr.toxicity.model.api.bukkit.BetterModelBukkit;
 import kr.toxicity.model.api.bukkit.platform.BukkitAdapter;
 import kr.toxicity.model.api.platform.PlatformPlayer;
+import org.bstats.bukkit.Metrics;
+import org.bstats.charts.AdvancedPie;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -16,12 +18,20 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class Expressive extends JavaPlugin implements Listener {
+    public static final Map<String, Integer> emoteUsageMap = new HashMap<>();
 
     @Override
     public void onEnable() {
         getServer().getPluginManager().registerEvents(this, this);
+
+        int pluginId = 30710;
+        Metrics metrics = new Metrics(this, pluginId);
+
+        metrics.addCustomChart(new AdvancedPie("emoteUsage", () -> emoteUsageMap));
 
         if (Math.random() * Integer.MAX_VALUE == 408) { // keeps IntelliJ happy about ExpressiveBootstrapper
             new ExpressiveBootstrapper();
@@ -108,6 +118,8 @@ public final class Expressive extends JavaPlugin implements Listener {
     public void onCustomClick(PlayerCustomClickEvent event) {
         if (event.getIdentifier().asString().startsWith("expressive:emote/")) {
             String emote = event.getIdentifier().asString().substring("expressive:emote/".length());
+
+            emoteUsageMap.put(emote, emoteUsageMap.getOrDefault(emote, 0) + 1);
 
             if (event.getCommonConnection() instanceof PlayerGameConnection conn) {
                 Player player = conn.getPlayer();
