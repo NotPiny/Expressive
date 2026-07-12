@@ -10,6 +10,7 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http.*;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.net.URI;
@@ -32,10 +33,22 @@ public class ResourcePackServer {
     // Init / Shutdown
     // -------------------------------------------------------------------------
 
-    public static void init(String host, int mcPort) throws Exception {
+    /**
+     * Attempts to (re)initialize the resource pack server from BetterModel's built pack.
+     * <p>
+     * BetterModel generates its {@code build.zip} asynchronously, so this may be called
+     * before the file exists (e.g. right after {@code onEnable}). In that case this method
+     * returns {@code false} without throwing, so the caller can retry later (for example via
+     * BetterModel's reload-end handler).
+     *
+     * @return {@code true} if the pack was found and the server (re)initialized, {@code false}
+     *         if the pack file doesn't exist yet.
+     * @throws Exception if the pack exists but reading/hashing it fails.
+     */
+    public static boolean init(String host, int mcPort) throws Exception {
         Path packFile = Path.of("plugins/BetterModel/build.zip");
         if (!Files.exists(packFile)) {
-            throw new IllegalStateException("BetterModel build.zip not found at: " + packFile.toAbsolutePath());
+            return false;
         }
 
         packData = Files.readAllBytes(packFile);
@@ -47,6 +60,7 @@ public class ResourcePackServer {
 
         Expressive.getInstance().getLogger().info(
                 "[ResourcePack] Registered HTTP endpoint – serving at " + packUrl + " (SHA1: " + packHash + ")");
+        return true;
     }
 
     public static void shutdown() {
@@ -63,7 +77,7 @@ public class ResourcePackServer {
             player.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
                     .packs(ResourcePackInfo.resourcePackInfo()
                             .id(PACK_UUID)
-                            .uri(new URI("http://" + player.getAddress().getAddress().getHostAddress() + ":" + player.getAddress().getPort() + ENDPOINT_PATH))
+                            .uri(new URI("http://" + player.getAddress().getAddress().getHostAddress() + ":" + Bukkit.getServer().getPort() + ENDPOINT_PATH))
                             .hash(packHash)
                             .build())
                     .required(true)

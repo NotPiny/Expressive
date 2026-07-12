@@ -2,6 +2,7 @@ package dev.piny.expressive;
 
 import io.papermc.paper.connection.PlayerGameConnection;
 import io.papermc.paper.event.player.PlayerCustomClickEvent;
+import kr.toxicity.model.api.BetterModelPlatform;
 import kr.toxicity.model.api.bukkit.BetterModelBukkit;
 import kr.toxicity.model.api.bukkit.platform.BukkitAdapter;
 import kr.toxicity.model.api.platform.PlatformPlayer;
@@ -45,10 +46,33 @@ public final class Expressive extends JavaPlugin implements Listener {
         ExpressiveCommands.emoteOverrides = (ArrayList<String>) getConfig().getStringList("emotes");
 
         new ExpressiveCommands();
+
+        // BetterModel builds its resource pack asynchronously, so it may not be ready yet
+        // when we enable (even though BetterModel loads before Expressive). Re-attempt
+        // initialization whenever BetterModel finishes (re)building its pack, and also
+        // try immediately in case the pack is already available.
+        BetterModelBukkit.platform().addReloadEndHandler(result -> {
+            if (result instanceof BetterModelPlatform.ReloadResult.Success) {
+                initResourcePackServer();
+            }
+        });
+        initResourcePackServer();
+    }
+
+    /**
+     * Attempts to (re)initialize the {@link ResourcePackServer} using BetterModel's currently
+     * built resource pack. Safe to call multiple times; does nothing but log if the pack isn't
+     * built yet.
+     */
+    private void initResourcePackServer() {
         try {
             String host = "0.0.0.0"; // Listen on all interfaces
             int port = getServer().getPort();
-            ResourcePackServer.init(host, port);
+            if (ResourcePackServer.init(host, port)) {
+                getLogger().info("ResourcePackServer initialized with BetterModel's resource pack.");
+            } else {
+                getLogger().info("BetterModel resource pack not built yet, waiting for it to finish building...");
+            }
         } catch (Exception e) {
             getLogger().severe("Failed to initialize ResourcePackServer: " + e.getMessage());
             e.printStackTrace();

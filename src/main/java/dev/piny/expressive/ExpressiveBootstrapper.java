@@ -30,6 +30,9 @@ public class ExpressiveBootstrapper implements PluginBootstrap {
         // Ensure the BetterModel players directory exists
         context.getDataDirectory().getParent().resolve("BetterModel").resolve("players").toFile().mkdirs();
 
+        // Ensure the plugin's own data directory exists
+        context.getDataDirectory().toFile().mkdirs();
+
         // Copy expressive.bbmodel from plugin folder to BetterModel's players directory
         try {
             Path pluginModelFile = context.getDataDirectory().resolve("expressive.bbmodel");
