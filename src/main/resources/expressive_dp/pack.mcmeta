@@ -1,9 +1,0 @@
-{
-  "pack": {
-    "description": "Binds quick action keybind to expressive plugin",
-    "pack_format": 88,
-    "min_format": 0,
-    "max_format": 88,
-    "supported_formats": [0, 88]
-  }
-}
