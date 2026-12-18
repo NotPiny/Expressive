@@ -1,5 +1,5 @@
 name: Expressive
-version: '1.3.0'
+version: '1.3.0-Build'
 main: dev.piny.expressive.Expressive
 bootstrapper: dev.piny.expressive.ExpressiveBootstrapper
 api-version: '1.21'
