@@ -4,6 +4,4 @@
 /build/classes/java/main/
 /out/
 /.idea/
-/gradle/
-!/gradle/wrapper/gradle-wrapper.properties
 /run/
