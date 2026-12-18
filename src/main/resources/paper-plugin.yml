@@ -4,7 +4,7 @@ main: dev.piny.expressive.Expressive
 bootstrapper: dev.piny.expressive.ExpressiveBootstrapper
 api-version: '1.21'
 prefix: Expressive
-authors: [ Ember <piny.dev> ]
+authors: [ MisremEmberEd ]
 description: A simple plugin that lets you add server-side emotes accessible by the Quick Actions hotkey
 website: https://modrinth.com/plugin/Expressive
 dependencies:
